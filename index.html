@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arabaşı Evi | Geleneksel Lezzet, Kapında</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bordo: {
+                            50: '#fdf2f4',
+                            100: '#fbe6e9',
+                            600: '#8B1E2E',
+                            700: '#721624',
+                            800: '#5C111C',
+                            900: '#460C15',
+                        },
+                        krem: {
+                            50: '#FDFBF7',
+                            100: '#F8F4EC',
+                            200: '#EFE8D8',
+                            300: '#E2D5BC',
+                        },
+                        ahsap: {
+                            500: '#7A5438',
+                            700: '#4E3422',
+                            900: '#2E1E13',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8F4EC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D5C5AA;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-krem-100 text-ahsap-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Üst Bildirim (Toast) Kutusu -->
+    <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-[100] pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- HEADER (Üst Kısım) -->
+    <header class="sticky top-0 z-40 bg-bordo-800 text-krem-50 shadow-md border-b border-bordo-900">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- Marka ve Slogan -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-krem-50/15 border border-krem-200/30 flex items-center justify-center text-xl shadow-inner">
+                    🍲
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold leading-none tracking-wide text-krem-50">Arabaşı Evi</h1>
+                    <p class="text-[11px] sm:text-xs text-krem-200/90 mt-0.5 tracking-wide">Geleneksel Lezzet, Kapında</p>
+                </div>
+            </div>
+
+            <!-- Sağ Aksiyon Butonları (Admin & Sepet) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Minimal/Gizli Yönetim Paneli İkonu -->
+                <button onclick="openAdminModal()" title="Yönetim Paneli" class="p-2.5 rounded-full text-krem-200/70 hover:text-krem-50 hover:bg-bordo-700 transition-colors focus:outline-none">
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Sepet Butonu -->
+                <button onclick="openCartDrawer()" class="relative flex items-center gap-2 bg-krem-50 text-bordo-800 hover:bg-krem-200 px-3.5 py-2 rounded-full font-semibold text-sm shadow transition-all active:scale-95">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Sepetim</span>
+                    <span id="header-cart-badge" class="bg-bordo-700 text-white text-xs font-bold min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Karşılama Banner -->
+    <section class="bg-gradient-to-br from-bordo-900 via-bordo-800 to-ahsap-900 text-krem-50 py-6 px-4 shadow-inner">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <span class="inline-block bg-krem-50/15 border border-krem-200/20 text-krem-100 text-[11px] font-medium px-2.5 py-0.5 rounded-full mb-2">
+                    ✨ Sıcak & Taze Günlük Hazırlık
+                </span>
+                <h2 class="font-serif text-xl sm:text-2xl font-semibold">Canınız ne çekiyor?</h2>
+                <p class="text-xs sm:text-sm text-krem-200/80 mt-1">Ürünleri sepete ekleyin, tek tıkla WhatsApp'tan siparişinizi iletin.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-black/20 px-3 py-2 rounded-xl border border-white/10 self-start sm:self-auto">
+                <i data-lucide="clock" class="w-4 h-4 text-amber-300"></i>
+                <span>Hızlı Teslimat • Komisyonsuz Sipariş</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kategori Sekmeleri (Sticky) -->
+    <div class="sticky top-16 z-30 bg-krem-100/95 backdrop-blur border-b border-krem-300 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto no-scrollbar" id="category-tabs">
+            <!-- JS ile doldurulacak -->
+        </div>
+    </div>
+
+    <!-- Ana İçerik: Ürün Listesi -->
+    <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1">
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Ürün kartları JS ile doldurulacak -->
+        </div>
+
+        <!-- Ürün bulunamadı durumu -->
+        <div id="empty-state" class="hidden text-center py-16 bg-krem-50 rounded-2xl border border-krem-200">
+            <div class="text-4xl mb-3">🍽️</div>
+            <h3 class="font-serif text-lg font-semibold text-ahsap-900">Bu kategoride ürün bulunmuyor.</h3>
+            <p class="text-sm text-ahsap-500 mt-1">Diğer kategorilere göz atabilir veya yönetim panelinden ürün ekleyebilirsiniz.</p>
+        </div>
+    </main>
+
+    <!-- Alt Kısım (Footer) -->
+    <footer class="bg-ahsap-900 text-krem-200/80 py-6 px-4 mt-8 border-t border-ahsap-700">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="text-center sm:text-left">
+                <p class="font-serif text-base text-krem-50 font-semibold">Arabaşı Evi</p>
+                <p class="mt-0.5">Geleneksel lezzetler, özenle hazırlanıp kapınıza ulaştırılır.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openAdminModal()" class="hover:text-krem-50 underline underline-offset-4 transition-colors">
+                    İşletme Girişi
+                </button>
+                <span>•</span>
+                <span>© 2027 Arabaşı Evi</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobil Alt Sabit Sepet Çubuğu (Sepette ürün varsa görünür) -->
+    <div id="mobile-cart-bar" class="hidden fixed bottom-4 left-4 right-4 z-30 sm:hidden">
+        <button onclick="openCartDrawer()" class="w-full bg-bordo-800 text-krem-50 px-5 py-3.5 rounded-2xl shadow-xl border border-bordo-600 flex items-center justify-between active:scale-[0.98] transition-transform">
+            <div class="flex items-center gap-2.5">
+                <span id="mobile-cart-count" class="bg-krem-50 text-bordo-800 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">0</span>
+                <span class="font-semibold text-sm">Sepeti Görüntüle</span>
+            </div>
+            <span id="mobile-cart-total" class="font-bold text-base">0 TL</span>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SEPET & WHATSAPP SİPARİŞ ÇEKMECESİ (MODAL) -->
+    <!-- ========================================== -->
+    <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end transition-opacity">
+        <div class="bg-krem-50 w-full max-w-md h-full shadow-2xl flex flex-col animate-slide-up">
+            <!-- Sepet Başlık -->
+            <div class="p-4 bg-bordo-800 text-krem-50 flex items-center justify-between shadow">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <h2 class="font-serif text-lg font-bold">Sipariş Sepetim</h2>
+                </div>
+                <button onclick="closeCartDrawer()" class="p-1.5 rounded-full hover:bg-bordo-700 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Sepet İçerik & Müşteri Formu (Scrollable) -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+                <!-- Ürün Listesi -->
+                <div id="cart-items-container" class="space-y-3">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <!-- Sepet Boşsa -->
+                <div id="cart-empty-view" class="text-center py-12">
+                    <div class="w-16 h-16 bg-krem-200 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">🛒</div>
+                    <h3 class="font-serif font-semibold text-ahsap-900">Sepetiniz henüz boş</h3>
+                    <p class="text-xs text-ahsap-500 mt-1">Lezzetli ürünlerimizden eklemek için menüye göz atın.</p>
+                </div>
+
+                <!-- Müşteri Bilgileri Formu (Sepette ürün varsa görünür) -->
+                <div id="checkout-form-section" class="hidden pt-4 border-t border-krem-300 space-y-3">
+                    <h3 class="font-serif font-semibold text-ahsap-900 text-base flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-bordo-700"></i>
+                        Teslimat Bilgileri
+                    </h3>
+                    
+                    <div>
+                        <label class="block text-xs font-medium text-ahsap-700 mb-1">Adınız Soyadınız *</label>
+                        <input type="text" id="cust-name" placeholder="Örn: Ahmet Yılmaz" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-krem-300 text-sm focus:outline-none focus:ring-2 focus:ring-bordo-600 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-ahsap-700 mb-1">Teslimat Adresi *</label>
+                        <textarea id="cust-address" rows="2" placeholder="Mahalle, sokak, bina ve daire no..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-krem-300 text-sm focus:outline-none focus:ring-2 focus:ring-bordo-600 focus:border-transparent resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-ahsap-700 mb-1">Sipariş Notu (Opsiyonel)</label>
+                        <input type="text" id="cust-note" placeholder="Örn: Kapıda kartla ödeme, ekstra limon..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-krem-300 text-sm focus:outline-none focus:ring-2 focus:ring-bordo-600 focus:border-transparent">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sepet Alt Kısım (Toplam & WhatsApp Butonu) -->
+            <div id="cart-footer" class="hidden p-4 bg-white border-t border-krem-300 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] space-y-3">
+                <div class="flex items-center justify-between text-ahsap-900">
+                    <span class="text-sm font-medium">Toplam Tutar</span>
+                    <span id="cart-total-price" class="font-serif text-xl font-bold text-bordo-800">0 TL</span>
+                </div>
+                <button onclick="sendWhatsAppOrder()" class="w-full bg-[#25D366] hover:bg-[#1fb858] text-white font-bold py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>WhatsApp'tan Sipariş Ver</span>
+                </button>
+                <p class="text-[11px] text-center text-ahsap-500">Siparişiniz hazır mesaj olarak WhatsApp'a yönlendirilecektir.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- YÖNETİM PANELİ (ADMIN MODAL)               -->
+    <!-- ========================================== -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-krem-50 w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl border border-krem-300 flex flex-col overflow-hidden animate-slide-up">
+            <!-- Admin Header -->
+            <div class="p-4 bg-ahsap-900 text-krem-50 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="settings" class="w-5 h-5 text-amber-300"></i>
+                    <div>
+                        <h2 class="font-serif text-lg font-bold leading-none">Yönetim Paneli</h2>
+                        <p class="text-[11px] text-krem-200/75 mt-0.5">Fiyat, ürün ve WhatsApp ayarları</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="p-1.5 rounded-full hover:bg-ahsap-700 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 1) Giriş Ekranı -->
+            <div id="admin-login-view" class="p-8 text-center flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-full bg-bordo-100 text-bordo-800 flex items-center justify-center mb-4">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-serif text-xl font-bold text-ahsap-900">Yönetici Girişi</h3>
+                <p class="text-xs text-ahsap-500 mt-1 mb-5">Menü fiyatlarını ve ürünleri düzenlemek için şifreyi girin.</p>
+                
+                <form onsubmit="handleAdminLogin(event)" class="w-full max-w-xs space-y-3">
+                    <input type="password" id="admin-password-input" placeholder="Şifre" class="w-full px-4 py-2.5 rounded-xl bg-white border border-krem-300 text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-bordo-600">
+                    <p id="admin-login-error" class="hidden text-xs text-red-600 font-medium">Hatalı şifre! Lütfen tekrar deneyin.</p>
+                    <button type="submit" class="w-full bg-bordo-800 hover:bg-bordo-700 text-white font-semibold py-2.5 rounded-xl transition-colors shadow">
+                        Giriş Yap
+                    </button>
+                </form>
+                <div class="mt-4 inline-block bg-amber-100 border border-amber-200 text-amber-900 text-xs px-3 py-1.5 rounded-lg">
+                    💡 Test için varsayılan şifre: <strong>1234</strong>
+                </div>
+            </div>
+
+            <!-- 2) Yönetim İçeriği (Giriş yapıldıktan sonra görünür) -->
+            <div id="admin-dashboard-view" class="hidden flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
+                
+                <!-- Bölüm A: WhatsApp Ayarı -->
+                <div class="bg-white p-4 rounded-xl border border-krem-300 shadow-sm">
+                    <h4 class="font-serif font-semibold text-ahsap-900 text-sm mb-2 flex items-center gap-2">
+                        <i data-lucide="phone" class="w-4 h-4 text-[#25D366]"></i>
+                        Sipariş WhatsApp Numarası
+                    </h4>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="admin-whatsapp-input" placeholder="905XXXXXXXXX" class="flex-1 px-3.5 py-2 rounded-lg border border-krem-300 text-sm focus:outline-none focus:ring-2 focus:ring-bordo-600">
+                        <button onclick="saveWhatsAppNumber()" class="bg-ahsap-900 hover:bg-ahsap-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors whitespace-nowrap">
+                            Numarayı Kaydet
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-ahsap-500 mt-1.5">Başında "+" veya boşluk olmadan ülke kodu ile yazın. Örn: <code>905551234567</code></p>
+                </div>
+
+                <!-- Bölüm B: Yeni Ürün Ekleme Formu -->
+                <div class="bg-white p-4 rounded-xl border border-krem-300 shadow-sm">
+                    <h4 class="font-serif font-semibold text-ahsap-900 text-sm mb-3 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-bordo-700"></i>
+                        Yeni Ürün Ekle
+                    </h4>
+                    <form onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <input type="text" id="new-prod-name" required placeholder="Ürün Adı" class="sm:col-span-5 px-3 py-2 rounded-lg border border-krem-300 text-sm focus:outline-none focus:ring-2 focus:ring-bordo-600">
+                        <select id="new-prod-cat" class="sm:col-span-4 px-3 py-2 rounded-lg border border-krem-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-bordo-600">
+                            <option value="Arabaşı Çeşitleri">Arabaşı Çeşitleri</option>
+                            <option value="Tatlılar (Waffle)">Tatlılar (Waffle)</option>
+                            <option value="İçecekler">İçecekler</option>
+                        </select>
+                        <input type="number" id="new-prod-price" required min="1" placeholder="Fiyat (TL)" class="sm:col-span-3 px-3 py-2 rounded-lg border border-krem-300 text-sm focus:outline-none focus:ring-2 focus:ring-bordo-600">
+                        <input type="text" id="new-prod-desc" placeholder="Kısa açıklama (Örn: Bol malzemeli, sıcak servis)" class="sm:col-span-8 px-3 py-2 rounded-lg border border-krem-300 text-sm focus:outline-none focus:ring-2 focus:ring-bordo-600">
+                        <input type="text" id="new-prod-emoji" placeholder="Emoji (Örn: 🍲)" class="sm:col-span-2 px-3 py-2 rounded-lg border border-krem-300 text-sm text-center focus:outline-none focus:ring-2 focus:ring-bordo-600">
+                        <button type="submit" class="sm:col-span-2 bg-bordo-800 hover:bg-bordo-700 text-white text-sm font-semibold py-2 rounded-lg transition-colors">
+                            Ekle
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bölüm C: Mevcut Ürünleri Düzenleme -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-serif font-semibold text-ahsap-900 text-sm flex items-center gap-2">
+                            <i data-lucide="list" class="w-4 h-4 text-bordo-700"></i>
+                            Mevcut Ürünler & Fiyat Güncelleme
+                        </h4>
+                        <button onclick="resetToDefaults()" class="text-[11px] text-ahsap-500 hover:text-bordo-800 underline">
+                            Varsayılanlara Sıfırla
+                        </button>
+                    </div>
+                    <div id="admin-products-list" class="space-y-2.5">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UYGULAMA MANTIĞI (JAVASCRIPT) -->
+    <script>
+        // 1. VARSAYILAN VERİLER
+        const DEFAULT_WHATSAPP = "905552970326"; // Admin panelinden değiştirilebilir
+        const ADMIN_PASS = "531287";
+        const CATEGORIES = ["Tümü", "Arabaşı Çeşitleri", "Tatlılar (Waffle)", "İçecekler"];
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 1,
+                name: "Arabaşı Çorbası (Salçalı - Geleneksel)",
+                category: "Arabaşı Çeşitleri",
+                price: 180,
+                description: "Özel kavrulmuş un, bol tavuk suyu ve geleneksel salça soslu nefis çorba.",
+                emoji: "🍲",
+                inStock: true
+            },
+            {
+                id: 2,
+                name: "Arabaşı Çorbası (Salçasız - Beyaz)",
+                category: "Arabaşı Çeşitleri",
+                price: 180,
+                description: "Hafif ve aromatik lezzet sevenlere özel, salçasız geleneksel beyaz arabaşı çorbası.",
+                emoji: "🥣",
+                inStock: true
+            },
+            {
+                id: 3,
+                name: "Arabaşı Hamuru (Porsiyon)",
+                category: "Arabaşı Çeşitleri",
+                price: 70,
+                description: "Tam kıvamında hazırlanmış, çorbanızın yanında taze dilimlenmiş hamur porsiyonu.",
+                emoji: "🍽️",
+                inStock: true
+            },
+            {
+                id: 4,
+                name: "Kova Waffle (Çikolatalı & Meyveli)",
+                category: "Tatlılar (Waffle)",
+                price: 220,
+                description: "Çıtır waffle parçaları, bol sütlü çikolata sosu, çilek, muz ve kivi eşliğinde.",
+                emoji: "🧇",
+                inStock: true
+            },
+            {
+                id: 5,
+                name: "Özel Kova Waffle (Antep Fıstıklı)",
+                category: "Tatlılar (Waffle)",
+                price: 260,
+                description: "Özel fıstık kreması, kavrulmuş Antep fıstığı parçaları, muz ve beyaz çikolata.",
+                emoji: "🍨",
+                inStock: true
+            },
+            {
+                id: 6,
+                name: "Ayran (Ev Yapımı)",
+                category: "İçecekler",
+                price: 35,
+                description: "Köy yoğurdundan günlük olarak çırpılmış bol köpüklü, serinletici ayran.",
+                emoji: "🥛",
+                inStock: true
+            },
+            {
+                id: 7,
+                name: "Şalgam Suyu",
+                category: "İçecekler",
+                price: 35,
+                description: "Arabaşı çorbasının vazgeçilmez eşlikçisi, soğuk servis edilir.",
+                emoji: "🥤",
+                inStock: true
+            }
+        ];
+
+        // 2. DURUM (STATE) YÖNETİMİ
+        let products = [];
+        let cart = []; // { id, qty }
+        let selectedCategory = "Tümü";
+        let whatsappNumber = DEFAULT_WHATSAPP;
+        let isAdminLoggedIn = false;
+
+        // 3. LOCALSTORAGE YÜKLEME & KAYDETME
+        function loadData() {
+            try {
+                const savedProducts = localStorage.getItem('arabasi_products');
+                products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+
+                const savedWA = localStorage.getItem('arabasi_whatsapp');
+                whatsappNumber = savedWA || DEFAULT_WHATSAPP;
+
+                const savedCart = localStorage.getItem('arabasi_cart');
+                cart = savedCart ? JSON.parse(savedCart) : [];
+            } catch (e) {
+                console.error("Veri yükleme hatası:", e);
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                whatsappNumber = DEFAULT_WHATSAPP;
+                cart = [];
+            }
+        }
+
+        function saveProducts() {
+            try {
+                localStorage.setItem('arabasi_products', JSON.stringify(products));
+            } catch (e) {
+                console.error("Ürün kaydetme hatası:", e);
+            }
+        }
+
+        function saveCart() {
+            try {
+                localStorage.setItem('arabasi_cart', JSON.stringify(cart));
+            } catch (e) {
+                console.error("Sepet kaydetme hatası:", e);
+            }
+        }
+
+        // 4. BİLDİRİM (TOAST) FONKSİYONU
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-ahsap-900 border-bordo-600' : 'bg-red-800 border-red-600';
+            toast.className = `${bgColor} text-krem-50 px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium flex items-center justify-between animate-slide-up pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // 5. KATEGORİ SEKMELERİNİ ÇİZ
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = selectedCategory === cat;
+                return `
+                    <button onclick="selectCategory('${cat}')"
+                        class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+                            isActive
+                            ? 'bg-bordo-800 text-krem-50 border-bordo-900 shadow-sm'
+                            : 'bg-white text-ahsap-700 border-krem-300 hover:bg-krem-200'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategories();
+            renderMenu();
+        }
+
+        // 6. MENÜ ÜRÜNLERİNİ ÇİZ
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            const filtered = selectedCategory === "Tümü"
+                ? products
+                : products.filter(p => p.category === selectedCategory);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => {
+                const outOfStock = !product.inStock;
+                return `
+                    <div class="bg-white rounded-2xl border border-krem-300 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col ${outOfStock ? 'opacity-70 grayscale-[35%]' : ''}">
+                        <!-- Görsel / Emoji Alanı -->
+                        <div class="relative h-32 bg-gradient-to-br from-krem-100 to-krem-200 flex items-center justify-center border-b border-krem-200">
+                            <span class="text-5xl select-none drop-shadow-sm">${product.emoji || '🍽️'}</span>
+                            <span class="absolute top-2.5 left-2.5 bg-white/90 text-ahsap-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-krem-300 shadow-sm">
+                                ${product.category}
+                            </span>
+                            ${outOfStock ? `
+                                <span class="absolute top-2.5 right-2.5 bg-red-700 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">
+                                    Tükendi
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- İçerik -->
+                        <div class="p-4 flex-1 flex flex-col">
+                            <h3 class="font-serif font-bold text-ahsap-900 text-base leading-snug">${product.name}</h3>
+                            <p class="text-xs text-ahsap-500 mt-1.5 flex-1 line-clamp-2">${product.description || ''}</p>
+                            
+                            <div class="mt-4 pt-3 border-t border-krem-200 flex items-center justify-between gap-2">
+                                <span class="font-serif font-bold text-lg text-bordo-800">${product.price} TL</span>
+                                ${outOfStock ? `
+                                    <button disabled class="bg-krem-200 text-ahsap-500 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-not-allowed">
+                                        Tükendi
+                                    </button>
+                                ` : `
+                                    <button onclick="addToCart(${product.id})" class="bg-bordo-800 hover:bg-bordo-700 active:scale-95 text-krem-50 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        <span>Sepete Ekle</span>
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // 7. SEPET İŞLEMLERİ
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || !product.inStock) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: productId, qty: 1 });
+            }
+            saveCart();
+            updateCartUI();
+            showToast(`${product.name} sepete eklendi`);
+        }
+
+        function changeCartQty(productId, delta) {
+            const index = cart.findIndex(item => item.id === productId);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            saveCart();
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            // Silinmiş veya tükenmiş ürünleri sepetten temizle
+            cart = cart.filter(item => {
+                const p = products.find(prod => prod.id === item.id);
+                return p && p.inStock;
+            });
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            let totalPrice = 0;
+
+            const badge = document.getElementById('header-cart-badge');
+            badge.textContent = totalQty;
+
+            const mobileBar = document.getElementById('mobile-cart-bar');
+            const mobileCount = document.getElementById('mobile-cart-count');
+            const mobileTotal = document.getElementById('mobile-cart-total');
+
+            const container = document.getElementById('cart-items-container');
+            const emptyView = document.getElementById('cart-empty-view');
+            const formSection = document.getElementById('checkout-form-section');
+            const footer = document.getElementById('cart-footer');
+            const totalEl = document.getElementById('cart-total-price');
+
+            if (cart.length === 0) {
+                container.innerHTML = '';
+                emptyView.classList.remove('hidden');
+                formSection.classList.add('hidden');
+                footer.classList.add('hidden');
+                mobileBar.classList.add('hidden');
+                return;
+            }
+
+            emptyView.classList.add('hidden');
+            formSection.classList.remove('hidden');
+            footer.classList.remove('hidden');
+
+            container.innerHTML = cart.map(item => {
+                const product = products.find(p => p.id === item.id);
+                const subTotal = product.price * item.qty;
+                totalPrice += subTotal;
+                return `
+                    <div class="bg-white p-3 rounded-xl border border-krem-300 flex items-center gap-3 shadow-sm">
+                        <div class="w-11 h-11 rounded-lg bg-krem-100 flex items-center justify-center text-2xl shrink-0">
+                            ${product.emoji || '🍽️'}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-semibold text-sm text-ahsap-900 truncate">${product.name}</h4>
+                            <p class="text-xs text-bordo-800 font-bold mt-0.5">${subTotal} TL</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-krem-100 rounded-lg p-1 border border-krem-200">
+                            <button onclick="changeCartQty(${product.id}, -1)" class="w-6 h-6 rounded bg-white text-ahsap-900 font-bold text-sm flex items-center justify-center shadow-sm hover:bg-krem-200">-</button>
+                            <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                            <button onclick="changeCartQty(${product.id}, 1)" class="w-6 h-6 rounded bg-bordo-800 text-white font-bold text-sm flex items-center justify-center shadow-sm hover:bg-bordo-700">+</button>
+                        </div>
+                        <button onclick="removeFromCart(${product.id})" title="Sil" class="p-1.5 text-ahsap-500 hover:text-red-600 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = `${totalPrice} TL`;
+            mobileCount.textContent = totalQty;
+            mobileTotal.textContent = `${totalPrice} TL`;
+            mobileBar.classList.remove('hidden');
+
+            lucide.createIcons();
+        }
+
+        function openCartDrawer() {
+            document.getElementById('cart-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCartDrawer() {
+            document.getElementById('cart-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 8. WHATSAPP SİPARİŞ GÖNDERİMİ
+        function sendWhatsAppOrder() {
+            const name = document.getElementById('cust-name').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const note = document.getElementById('cust-note').value.trim();
+
+            if (!name || !address) {
+                showToast("Lütfen adınızı ve teslimat adresinizi girin.", "error");
+                return;
+            }
+
+            let totalPrice = 0;
+            let itemsText = "";
+
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.id);
+                if (product) {
+                    const sub = product.price * item.qty;
+                    totalPrice += sub;
+                    itemsText += `▪ ${item.qty}x ${product.name} (${sub} TL)\n`;
+                }
+            });
+
+            const message = 
+`*YENİ SİPARİŞ - ARABAŞI EVİ* 🍲
+
+*Ürünler:*
+${itemsText}
+*Toplam Tutar:* ${totalPrice} TL
+
+*Müşteri:* ${name}
+*Adres:* ${address}
+${note ? `*Not:* ${note}\n` : ''}
+Teşekkürler, iyi çalışmalar!`;
+
+            const cleanPhone = whatsappNumber.replace(/\D/g, '');
+            const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // 9. YÖNETİM PANELİ (ADMIN) İŞLEMLERİ
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            if (isAdminLoggedIn) {
+                showAdminDashboard();
+            } else {
+                document.getElementById('admin-login-view').classList.remove('hidden');
+                document.getElementById('admin-dashboard-view').classList.add('hidden');
+                document.getElementById('admin-password-input').value = '';
+                document.getElementById('admin-login-error').classList.add('hidden');
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('admin-password-input').value;
+            if (val === ADMIN_PASS) {
+                isAdminLoggedIn = true;
+                showAdminDashboard();
+                showToast("Yönetim paneline giriş yapıldı");
+            } else {
+                document.getElementById('admin-login-error').classList.remove('hidden');
+            }
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('admin-login-view').classList.add('hidden');
+            document.getElementById('admin-dashboard-view').classList.remove('hidden');
+            document.getElementById('admin-whatsapp-input').value = whatsappNumber;
+            renderAdminProducts();
+        }
+
+        function saveWhatsAppNumber() {
+            const val = document.getElementById('admin-whatsapp-input').value.trim().replace(/\D/g, '');
+            if (val.length < 10) {
+                showToast("Lütfen geçerli bir numara girin.", "error");
+                return;
+            }
+            whatsappNumber = val;
+            localStorage.setItem('arabasi_whatsapp', whatsappNumber);
+            showToast("WhatsApp numarası güncellendi");
+        }
+
+        function renderAdminProducts() {
+            const container = document.getElementById('admin-products-list');
+            container.innerHTML = products.map(p => `
+                <div class="bg-white p-3.5 rounded-xl border border-krem-300 shadow-sm space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <input type="text" value="${p.name}" onchange="updateProductField(${p.id}, 'name', this.value)"
+                            class="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-krem-300 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-bordo-600">
+                        
+                        <select onchange="updateProductField(${p.id}, 'category', this.value)"
+                            class="sm:col-span-3 px-2 py-1.5 rounded-lg border border-krem-300 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-bordo-600">
+                            ${CATEGORIES.filter(c => c !== 'Tümü').map(c => `<option value="${c}" ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+
+                        <div class="sm:col-span-2 flex items-center gap-1">
+                            <input type="number" min="1" value="${p.price}" onchange="updateProductField(${p.id}, 'price', Number(this.value))"
+                                class="w-full px-2 py-1.5 rounded-lg border border-krem-300 text-sm font-bold text-bordo-800 focus:outline-none focus:ring-1 focus:ring-bordo-600">
+                            <span class="text-xs text-ahsap-500 font-semibold">TL</span>
+                        </div>
+
+                        <div class="sm:col-span-2 flex items-center justify-end gap-1.5">
+                            <button onclick="toggleStock(${p.id})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                                p.inStock
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+                            }">
+                                ${p.inStock ? 'Stokta' : 'Tükendi'}
+                            </button>
+                            <button onclick="deleteProduct(${p.id})" title="Ürünü Sil" class="p-1.5 text-ahsap-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="text" value="${p.description || ''}" placeholder="Açıklama" onchange="updateProductField(${p.id}, 'description', this.value)"
+                        class="w-full px-2.5 py-1.5 rounded-lg border border-krem-200 bg-krem-50 text-xs text-ahsap-700 focus:outline-none focus:ring-1 focus:ring-bordo-600">
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateProductField(id, field, value) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            prod[field] = value;
+            saveProducts();
+            renderMenu();
+            updateCartUI();
+            showToast("Değişiklik kaydedildi");
+        }
+
+        function toggleStock(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            prod.inStock = !prod.inStock;
+            saveProducts();
+            renderAdminProducts();
+            renderMenu();
+            updateCartUI();
+            showToast(prod.inStock ? `${prod.name} tekrar satışta` : `${prod.name} tükendi olarak işaretlendi`);
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            saveProducts();
+            renderAdminProducts();
+            renderMenu();
+            updateCartUI();
+            showToast("Ürün menüden silindi");
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-prod-name').value.trim();
+            const category = document.getElementById('new-prod-cat').value;
+            const price = Number(document.getElementById('new-prod-price').value);
+            const description = document.getElementById('new-prod-desc').value.trim();
+            const emoji = document.getElementById('new-prod-emoji').value.trim() || '🍲';
+
+            const newId = Date.now();
+            products.push({
+                id: newId,
+                name,
+                category,
+                price,
+                description,
+                emoji,
+                inStock: true
+            });
+
+            saveProducts();
+            renderAdminProducts();
+            renderMenu();
+            e.target.reset();
+            showToast("Yeni ürün menüye eklendi");
+        }
+
+        function resetToDefaults() {
+            products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            saveProducts();
+            renderAdminProducts();
+            renderMenu();
+            updateCartUI();
+            showToast("Menü varsayılan ürünlere sıfırlandı");
+        }
+
+        // 10. BAŞLATMA
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderCategories();
+            renderMenu();
+            updateCartUI();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
